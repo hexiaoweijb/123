@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸽巢问题 · 交互探究 | 六年级数学教学</title>
+    <style>
+        :root {
+            --bg: #fdf7ef;
+            --surface: #fffef9;
+            --text: #3d2e22;
+            --text-light: #6b5744;
+            --accent: #e8784a;
+            --accent2: #4a90d9;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.11);
+            --radius: 18px;
+            --radius-sm: 10px;
+            --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            --wood: #e8c99b;
+            --graphite: #4a4a4a;
+            --eraser: #f8c8c0;
+            --ferrule: #c8c0b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(160deg, #fef8ed 0%, #fdf3e0 25%, #fefaf4 50%, #fdf5e8 75%, #fef9f0 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1150px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 6px 0;
+        }
+
+        /* ========== 头部 ========== */
+        .header {
+            text-align: center;
+            padding: 13px 18px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #f3e6d6;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -35px;
+            left: -50px;
+            width: 130px;
+            height: 130px;
+            background: radial-gradient(circle, rgba(255, 175, 95, 0.22) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            right: -35px;
+            width: 110px;
+            height: 110px;
+            background: radial-gradient(circle, rgba(95, 155, 215, 0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .header h1 {
+            font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+            font-weight: 700;
+            color: #4a3020;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.04em;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: #8b6f5e;
+            margin-top: 2px;
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+        }
+        .header .badge {
+            display: inline-block;
+            background: #fde8d5;
+            color: #c06a3a;
+            padding: 5px 13px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.03em;
+        }
+
+        /* ========== 设置栏 ========== */
+        .settings-bar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 2px solid #f3e6d6;
+        }
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fdf6ec;
+            padding: 8px 14px;
+            border-radius: 24px;
+            border: 1.5px solid #eadcc8;
+        }
+        .setting-group label {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #5c3d2e;
+            white-space: nowrap;
+            letter-spacing: 0.03em;
+        }
+        .setting-group input[type="range"] {
+            width: 90px;
+            accent-color: #e8784a;
+            cursor: pointer;
+        }
+        .setting-group .val-display {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #c0392b;
+            min-width: 22px;
+            text-align: center;
+            background: #fff;
+            border-radius: 12px;
+            padding: 2px 8px;
+            border: 1px solid #e0d0c0;
+        }
+        .btn-apply {
+            padding: 9px 20px;
+            border-radius: 22px;
+            border: 2px solid #e8784a;
+            background: #e8784a;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-apply:hover {
+            background: #d0653a;
+            border-color: #b84a28;
+            box-shadow: 0 4px 14px rgba(232, 120, 74, 0.3);
+        }
+        .principle-hint {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #6b3a2a;
+            background: #fff5ed;
+            padding: 7px 15px;
+            border-radius: 18px;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            border: 1.5px solid #f0d8c0;
+        }
+        .principle-hint strong {
+            color: #c0392b;
+            font-size: 1.05rem;
+        }
+
+        /* ========== 主布局 ========== */
+        .main-content {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .workspace {
+            flex: 1 1 560px;
+            min-width: 330px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .record-panel {
+            flex: 0 0 330px;
+            min-width: 280px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 2px solid #f0e6d8;
+            max-height: 650px;
+            overflow: hidden;
+        }
+        @media (max-width: 750px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .record-panel {
+                flex: 1 1 auto;
+                max-height: 350px;
+                min-width: auto;
+            }
+            .settings-bar {
+                gap: 8px;
+                padding: 10px;
+            }
+            .setting-group {
+                padding: 6px 10px;
+                gap: 4px;
+            }
+            .setting-group input[type="range"] {
+                width: 60px;
+            }
+            .setting-group label {
+                font-size: 0.78rem;
+            }
+        }
+
+        /* ========== 铅笔池 ========== */
+        .pencil-pool-area {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 14px 18px;
+            border: 2.5px dashed #e0d5c5;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 11px;
+        }
+        .pencil-pool-area.highlight-drop {
+            border-color: #e8784a;
+            background: #fffaf5;
+            box-shadow: 0 0 0 7px rgba(232, 120, 74, 0.09);
+        }
+        .pool-label {
+            position: absolute;
+            top: -13px;
+            left: 18px;
+            background: #fdf3e5;
+            padding: 3px 13px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #8b6f5e;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            z-index: 2;
+        }
+        .pool-empty-hint {
+            color: #c4b5a3;
+            font-size: 0.88rem;
+            font-weight: 500;
+            pointer-events: none;
+            letter-spacing: 0.03em;
+        }
+
+        /* ========== 笔筒区域 ========== */
+        .holders-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .holder-wrapper {
+            flex: 1 1 120px;
+            min-width: 85px;
+            max-width: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .holder-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #4a3020;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .holder-label .count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f0e0d0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #4a3020;
+            transition: var(--transition);
+        }
+        .holder-label .count-badge.warning {
+            background: #ffe5d5;
+            color: #c0392b;
+            animation: pulse-badge 0.7s ease-in-out 3;
+        }
+        @keyframes pulse-badge {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.28);
+                box-shadow: 0 0 16px rgba(210, 70, 30, 0.5);
+            }
+        }
+
+        .holder-container {
+            width: 100%;
+            aspect-ratio: 0.6;
+            min-height: 180px;
+            max-height: 300px;
+            background: linear-gradient(185deg, #fcf7f0 0%, #f5ecdc 8%, #e8d5bb 35%, #dfc9a8 60%, #d4bc98 88%, #c8ae88 100%);
+            border-radius: 12px 12px 20px 20px;
+            border: 3px solid #d4bc98;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.05), var(--shadow);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 8px 6px 14px;
+            gap: 2px;
+            transition: var(--transition);
+            cursor: default;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .holder-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 6%;
+            right: 6%;
+            height: 30%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border-radius: 0 0 45% 45%;
+            pointer-events: none;
+        }
+        .holder-container.drop-highlight {
+            border-color: #e8784a !important;
+            box-shadow: 0 0 0 10px rgba(232, 120, 74, 0.16), inset 0 3px 10px rgba(0, 0, 0, 0.05), var(--shadow-lg) !important;
+            background: linear-gradient(185deg, #fffaf5 0%, #fdf3e5 8%, #f5e0c8 35%, #ebd2b0 60%, #e0c49a 88%, #d4b890 100%) !important;
+            transform: translateY(-3px);
+        }
+        .holder-container.has-warning {
+            border-color: #e8784a !important;
+            animation: glow-warning 1.4s ease-in-out infinite;
+        }
+        @keyframes glow-warning {
+            0%,
+            100% {
+                box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.05), 0 0 6px rgba(232, 120, 74, 0.25), var(--shadow);
+            }
+            50% {
+                box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.05), 0 0 22px rgba(232, 120, 74, 0.5), var(--shadow-lg);
+            }
+        }
+        .holder-empty-hint {
+            color: #c8b89d;
+            font-size: 0.76rem;
+            font-weight: 500;
+            pointer-events: none;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.55;
+            letter-spacing: 0.03em;
+            text-align: center;
+            z-index: 0;
+        }
+
+        /* ========== 铅笔组件 ========== */
+        .pencil {
+            display: inline-flex;
+            align-items: stretch;
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            z-index: 1;
+            flex-shrink: 0;
+            position: relative;
+            border-radius: 4px;
+            line-height: 1;
+        }
+        .pencil:active {
+            cursor: grabbing;
+        }
+        .pencil.dragging {
+            z-index: 1000 !important;
+            cursor: grabbing !important;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .pencil-eraser {
+            width: 13%;
+            min-width: 10px;
+            background: linear-gradient(180deg, #fcd5ce 0%, #f0b5a8 40%, #e89d8e 100%);
+            border-radius: 3px 0 0 3px;
+            flex-shrink: 0;
+            border: 1px solid #d89585;
+            border-right: none;
+        }
+        .pencil-ferrule {
+            width: 5%;
+            min-width: 4px;
+            background: linear-gradient(180deg, #e8e0d8 0%, #c8bfb4 30%, #b8afa4 70%, #d0c8bd 100%);
+            flex-shrink: 0;
+            border: 1px solid #b0a598;
+            border-left: none;
+            border-right: none;
+            position: relative;
+        }
+        .pencil-ferrule::after {
+            content: '';
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            top: 25%;
+            bottom: 25%;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 1px;
+        }
+        .pencil-body {
+            flex: 1;
+            min-width: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-left: none;
+            border-right: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .pencil-body::after {
+            content: '';
+            position: absolute;
+            top: 12%;
+            left: 8%;
+            right: 50%;
+            bottom: 12%;
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 30%;
+            pointer-events: none;
+        }
+        .pencil-tip {
+            width: 14%;
+            min-width: 12px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: visible;
+            background: var(--wood);
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            border: none;
+            margin-left: -1px;
+        }
+        .pencil-tip::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: 42%;
+            width: 5px;
+            height: 16%;
+            background: var(--graphite);
+            border-radius: 0 1px 1px 0;
+            transform: translateY(-50%);
+        }
+
+        .pencil-in-pool {
+            height: 32px;
+            width: 105px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+            border-radius: 5px;
+        }
+        .pencil-in-pool .pencil-eraser {
+            border-radius: 4px 0 0 4px;
+        }
+        .pencil-in-pool .pencil-tip {
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+        .pencil-in-pool .pencil-tip::after {
+            right: -4px;
+            width: 6px;
+            height: 18%;
+            top: 41%;
+        }
+
+        .pencil-in-holder {
+            height: 22px;
+            width: 85%;
+            max-width: 120px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.11);
+            border-radius: 3px;
+            margin: 1px 0;
+        }
+        .pencil-in-holder .pencil-eraser {
+            border-radius: 3px 0 0 3px;
+            width: 12%;
+            min-width: 8px;
+        }
+        .pencil-in-holder .pencil-ferrule {
+            width: 5%;
+            min-width: 3px;
+        }
+        .pencil-in-holder .pencil-tip {
+            width: 13%;
+            min-width: 9px;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+        .pencil-in-holder .pencil-tip::after {
+            right: -2px;
+            width: 4px;
+            height: 14%;
+            top: 43%;
+        }
+
+        .ghost-pencil {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            height: 32px;
+            width: 105px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+            opacity: 0.88;
+            border-radius: 5px;
+            display: flex;
+            align-items: stretch;
+            transform: translate(-50%, -50%) rotate(-2deg);
+            transition: none;
+        }
+        .ghost-pencil .pencil-eraser {
+            border-radius: 4px 0 0 4px;
+        }
+        .ghost-pencil .pencil-tip {
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+        .ghost-pencil .pencil-tip::after {
+            right: -4px;
+            width: 6px;
+            height: 18%;
+            top: 41%;
+        }
+
+        /* 铅笔颜色主题 */
+        .pencil-red .pencil-body {
+            background: linear-gradient(180deg, #f07070 0%, #d94a4a 35%, #c43838 100%);
+        }
+        .pencil-blue .pencil-body {
+            background: linear-gradient(180deg, #6da8dc 0%, #4a8cc7 35%, #3678b5 100%);
+        }
+        .pencil-yellow .pencil-body {
+            background: linear-gradient(180deg, #f7c850 0%, #e8a820 35%, #d49515 100%);
+        }
+        .pencil-green .pencil-body {
+            background: linear-gradient(180deg, #6dbd85 0%, #4a9a5f 35%, #388548 100%);
+        }
+        .pencil-orange .pencil-body {
+            background: linear-gradient(180deg, #f0985c 0%, #e07038 35%, #c85528 100%);
+        }
+        .pencil-purple .pencil-body {
+            background: linear-gradient(180deg, #9b7dc4 0%, #7a5ca8 35%, #5e3d8a 100%);
+        }
+        .pencil-pink .pencil-body {
+            background: linear-gradient(180deg, #f08aaa 0%, #d86078 35%, #b84055 100%);
+        }
+        .pencil-cyan .pencil-body {
+            background: linear-gradient(180deg, #5dbfb8 0%, #3da09a 35%, #28807a 100%);
+        }
+        .pencil-brown .pencil-body {
+            background: linear-gradient(180deg, #b89470 0%, #8c6a4a 35%, #6b4a30 100%);
+        }
+        .pencil-rose .pencil-body {
+            background: linear-gradient(180deg, #e88090 0%, #c85060 35%, #a03845 100%);
+        }
+        .pencil-olive .pencil-body {
+            background: linear-gradient(180deg, #8db860 0%, #6a9440 35%, #4a7028 100%);
+        }
+        .pencil-navy .pencil-body {
+            background: linear-gradient(180deg, #5d8ab8 0%, #3d6890 35%, #284868 100%);
+        }
+
+        /* ========== 按钮 ========== */
+        .btn-row {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            padding: 9px 18px;
+            border-radius: 24px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-reset {
+            background: #f5e6d8;
+            color: #6b4d3a;
+            border: 2px solid #dcc8b0;
+        }
+        .btn-reset:hover {
+            background: #f0dcc8;
+            border-color: #c8a880;
+        }
+        .btn-record {
+            background: #e8784a;
+            color: #fff;
+            border: 2px solid #d06038;
+        }
+        .btn-record:hover {
+            background: #d0653a;
+            border-color: #b84a28;
+            box-shadow: 0 4px 14px rgba(232, 120, 74, 0.35);
+        }
+        .btn-clear-records {
+            background: #fff;
+            color: #8b6f5e;
+            border: 2px solid #e0d0c0;
+            font-size: 0.8rem;
+            padding: 7px 13px;
+        }
+        .btn-clear-records:hover {
+            background: #fef5ed;
+            border-color: #d0b898;
+        }
+        .btn-dedup {
+            background: #fffbf5;
+            color: #6b4d3a;
+            border: 2px solid #e0c8a8;
+            font-size: 0.8rem;
+            padding: 7px 13px;
+            white-space: nowrap;
+        }
+        .btn-dedup:hover {
+            background: #fef5e8;
+            border-color: #d0a878;
+        }
+
+        /* ========== 记录面板 ========== */
+        .record-panel h3 {
+            font-size: 1.05rem;
+            color: #4a3020;
+            text-align: center;
+            letter-spacing: 0.04em;
+            margin-bottom: 0;
+        }
+        .record-stats {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .stat-chip {
+            background: #fdf3e5;
+            padding: 4px 11px;
+            border-radius: 15px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #6b4d3a;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+        .stat-chip strong {
+            color: #c0392b;
+            font-size: 1rem;
+        }
+        .record-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-right: 3px;
+            max-height: 400px;
+        }
+        .record-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .record-list::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 2px;
+        }
+        .record-list::-webkit-scrollbar-thumb {
+            background: #dcc8b0;
+            border-radius: 2px;
+        }
+        .record-card {
+            background: #fefaf5;
+            border: 1.5px solid #f0e0d0;
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            animation: fadeInCard 0.3s ease-out;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        /* 等价类颜色标记条 */
+        .record-card .eq-color-strip {
+            position: absolute;
+            left: -1px;
+            top: 8%;
+            bottom: 8%;
+            width: 5px;
+            border-radius: 0 3px 3px 0;
+            background: #ccc;
+        }
+        @keyframes fadeInCard {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .record-card.new-record {
+            border-color: #e8784a;
+            background: #fffaf5;
+            animation: highlightNew 0.65s ease-out;
+        }
+        @keyframes highlightNew {
+            0% {
+                box-shadow: 0 0 0 0 rgba(232, 120, 74, 0.55);
+                background: #fff5ed;
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(232, 120, 74, 0);
+                background: #fefaf5;
+            }
+        }
+        .record-index {
+            font-weight: 700;
+            color: #c4a080;
+            font-size: 0.8rem;
+            min-width: 20px;
+            text-align: center;
+        }
+        .record-detail {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.8rem;
+            letter-spacing: 0.03em;
+        }
+        .record-detail .holders-info {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .record-detail .holder-info-item {
+            background: #fdf3e5;
+            padding: 2px 9px;
+            border-radius: 11px;
+            font-weight: 600;
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+        .record-detail .holder-info-item.warn {
+            background: #ffe8d8;
+            color: #c0392b;
+        }
+        .record-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 13px;
+            white-space: nowrap;
+            letter-spacing: 0.03em;
+        }
+        .badge-warn {
+            background: #ffe8d8;
+            color: #c0392b;
+        }
+        .badge-ok {
+            background: #e8f0e0;
+            color: #4a7a3a;
+        }
+        .no-record {
+            color: #c4b5a3;
+            text-align: center;
+            padding: 28px 8px;
+            font-size: 0.88rem;
+            letter-spacing: 0.03em;
+            font-weight: 500;
+        }
+        .all-found-hint {
+            text-align: center;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: var(--radius-sm);
+            color: #2e7d32;
+            font-weight: 600;
+            font-size: 0.82rem;
+            letter-spacing: 0.03em;
+            animation: fadeInCard 0.5s ease-out;
+            white-space: pre-line;
+        }
+        .possible-count-hint {
+            font-size: 0.72rem;
+            color: #8b6f5e;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ========== Toast ========== */
+        .toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3d2e22;
+            color: #fff;
+            padding: 11px 22px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            z-index: 10000;
+            pointer-events: none;
+            letter-spacing: 0.04em;
+            animation: toastIn 0.35s ease-out, toastOut 0.35s 1.7s ease-out forwards;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-18px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pencil-in-pool {
+                height: 26px;
+                width: 78px;
+            }
+            .ghost-pencil {
+                height: 26px;
+                width: 78px;
+            }
+            .pencil-in-holder {
+                height: 17px;
+                width: 82%;
+                max-width: 90px;
+            }
+            .holder-container {
+                min-height: 130px;
+                aspect-ratio: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>📐 鸽巢问题 · 交互探究</h1>
+            <p class="subtitle" id="headerSubtitle">把 <strong>4 支铅笔</strong> 放入 <strong>3 个笔筒</strong> 中，你能发现什么规律？</p>
+            <span class="badge">🧪 拖动铅笔来实验吧！</span>
+        </div>
+
+        <!-- 设置栏 -->
+        <div class="settings-bar" id="settingsBar">
+            <div class="setting-group">
+                <label for="pencilCount">✏️ 铅笔</label>
+                <input type="range" id="pencilCount" min="2" max="12" value="4" step="1">
+                <span class="val-display" id="pencilCountVal">4</span>
+            </div>
+            <div class="setting-group">
+                <label for="holderCount">🫙 笔筒</label>
+                <input type="range" id="holderCount" min="1" max="8" value="3" step="1">
+                <span class="val-display" id="holderCountVal">3</span>
+            </div>
+            <button class="btn-apply" id="btnApply">✅ 应用设置</button>
+            <span class="principle-hint" id="principleHint">至少有一个笔筒有 <strong>≥2</strong> 支铅笔</span>
+        </div>
+
+        <!-- 主体 -->
+        <div class="main-content">
+            <div class="workspace">
+                <div class="pencil-pool-area" id="pencilPool">
+                    <span class="pool-label">📦 铅笔存放区</span>
+                </div>
+                <div class="holders-row" id="holdersRow"></div>
+                <div class="btn-row">
+                    <button class="btn btn-record" id="btnRecord">📝 记录当前状态</button>
+                    <button class="btn btn-reset" id="btnReset">🔄 全部重置</button>
+                    <button class="btn btn-clear-records" id="btnClearRecords">🗑 清空记录</button>
+                </div>
+            </div>
+            <div class="record-panel" id="recordPanel">
+                <h3>📋 实验记录</h3>
+                <div class="record-stats" id="recordStats">
+                    <span class="stat-chip">已记录：<strong id="countRecord">0</strong> 种</span>
+                    <span class="stat-chip" id="statChipTotal">可能：<strong id="countPossible">—</strong> 种</span>
+                    <span class="stat-chip" id="statChipUnique" style="display:none;">不计顺序种类：<strong id="countUnique">0</strong></span>
+                </div>
+                <div style="display:flex; gap:6px; justify-content:center; margin-bottom:4px;">
+                    <button class="btn btn-dedup" id="btnDedup">🧩 去重（不计顺序）</button>
+                </div>
+                <div class="record-list" id="recordList">
+                    <p class="no-record">👆 拖动铅笔放入笔筒，<br>全部放入后自动记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ghost-pencil" id="ghostPencil" style="display:none;">
+        <span class="pencil-eraser"></span><span class="pencil-ferrule"></span><span class="pencil-body"></span><span class="pencil-tip"></span>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        (function() {
+            // ============ 颜色池 ============
+            const COLOR_CLASSES = [
+                'pencil-red', 'pencil-blue', 'pencil-yellow', 'pencil-green',
+                'pencil-orange', 'pencil-purple', 'pencil-pink', 'pencil-cyan',
+                'pencil-brown', 'pencil-rose', 'pencil-olive', 'pencil-navy'
+            ];
+            const COLOR_NAMES = [
+                '红色铅笔', '蓝色铅笔', '黄色铅笔', '绿色铅笔',
+                '橙色铅笔', '紫色铅笔', '粉色铅笔', '青色铅笔',
+                '棕色铅笔', '玫红铅笔', '橄榄绿铅笔', '深蓝铅笔'
+            ];
+
+            // 等价类颜色标记（柔和色，用于左边框）
+            const EQUIVALENCE_COLORS = [
+                '#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA',
+                '#F0E6EF', '#FFE0B2', '#B3CDE0', '#DECDF5', '#FAD1D8', '#D4F0F0',
+                '#FFD3B6', '#A8E6CF', '#DCEDC1', '#FF8B94'
+            ];
+
+            // ============ 状态 ============
+            let numPencils = 4;
+            let numHolders = 3;
+            let pencils = [];
+            let records = [];
+            let recordSet = new Set(); // 按原始顺序去重
+
+            // ============ DOM引用 ============
+            const pencilPoolEl = document.getElementById('pencilPool');
+            const holdersRowEl = document.getElementById('holdersRow');
+            const ghostPencilEl = document.getElementById('ghostPencil');
+            const recordListEl = document.getElementById('recordList');
+            const countRecordEl = document.getElementById('countRecord');
+            const countPossibleEl = document.getElementById('countPossible');
+            const countUniqueEl = document.getElementById('countUnique');
+            const toastContainer = document.getElementById('toastContainer');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+            const principleHint = document.getElementById('principleHint');
+            const pencilCountSlider = document.getElementById('pencilCount');
+            const holderCountSlider = document.getElementById('holderCount');
+            const pencilCountVal = document.getElementById('pencilCountVal');
+            const holderCountVal = document.getElementById('holderCountVal');
+            const btnApply = document.getElementById('btnApply');
+            const btnRecord = document.getElementById('btnRecord');
+            const btnReset = document.getElementById('btnReset');
+            const btnClearRecords = document.getElementById('btnClearRecords');
+            const btnDedup = document.getElementById('btnDedup');
+            const statChipTotal = document.getElementById('statChipTotal');
+            const statChipUnique = document.getElementById('statChipUnique');
+
+            let holderContainerEls = [];
+            let dragState = null;
+
+            // ============ 初始化铅笔 ============
+            function initPencils() {
+                pencils = [];
+                for (let i = 0; i < numPencils; i++) {
+                    pencils.push({
+                        id: i,
+                        colorClass: COLOR_CLASSES[i % COLOR_CLASSES.length],
+                        colorName: COLOR_NAMES[i % COLOR_NAMES.length],
+                        holder: 'pool',
+                    });
+                }
+            }
+
+            function getHolderCounts() {
+                const counts = new Array(numHolders).fill(0);
+                pencils.forEach(p => {
+                    if (p.holder !== 'pool' && typeof p.holder === 'number' && p.holder < numHolders) {
+                        counts[p.holder]++;
+                    }
+                });
+                return counts;
+            }
+
+            function getPencilsInHolder(idx) {
+                return pencils.filter(p => p.holder === idx);
+            }
+
+            function getPencilsInPool() {
+                return pencils.filter(p => p.holder === 'pool');
+            }
+
+            function allPencilsInHolders() {
+                return pencils.every(p => p.holder !== 'pool');
+            }
+
+            function getTotalPossibleCombinations() {
+                return Math.pow(numHolders, numPencils);
+            }
+
+            function getPrincipleMin() {
+                if (numHolders === 0) return 0;
+                return Math.ceil(numPencils / numHolders);
+            }
+
+            // 计算当前记录中不计顺序的等价类数量
+            function getUniqueEquivalenceCount() {
+                const seen = new Set();
+                records.forEach(rec => {
+                    const key = [...rec.holderCounts].sort((a, b) => a - b).join(',');
+                    seen.add(key);
+                });
+                return seen.size;
+            }
+
+            // ============ 渲染 ============
+            function buildPencilHTML(pencil, location) {
+                const cls = location === 'pool' ? 'pencil-in-pool' : 'pencil-in-holder';
+                return `
+                <div class="pencil ${cls} ${pencil.colorClass}" data-pencil-id="${pencil.id}" 
+                     aria-label="${pencil.colorName}" title="${pencil.colorName}${location === 'pool' ? ' (存放区)' : ' (笔筒中)'}">
+                    <span class="pencil-eraser"></span>
+                    <span class="pencil-ferrule"></span>
+                    <span class="pencil-body"></span>
+                    <span class="pencil-tip"></span>
+                </div>`;
+            }
+
+            function renderAll() {
+                renderPencilPool();
+                renderHolders();
+                updateHolderWarnings();
+                updateDropHighlights();
+                updateCountBadges();
+                updateHeaderAndPrinciple();
+                updatePossibleCount();
+                updateUniqueCountDisplay();
+            }
+
+            function renderPencilPool() {
+                const existingPencils = pencilPoolEl.querySelectorAll('.pencil');
+                existingPencils.forEach(el => el.remove());
+                const emptyHint = pencilPoolEl.querySelector('.pool-empty-hint');
+                if (emptyHint) emptyHint.remove();
+
+                const poolPencils = getPencilsInPool();
+                if (poolPencils.length === 0 && allPencilsInHolders()) {
+                    const hint = document.createElement('span');
+                    hint.className = 'pool-empty-hint';
+                    hint.textContent = '✨ 所有铅笔已放入笔筒';
+                    pencilPoolEl.appendChild(hint);
+                } else if (poolPencils.length === 0 && !allPencilsInHolders()) {
+                    const hint = document.createElement('span');
+                    hint.className = 'pool-empty-hint';
+                    hint.textContent = '存放区为空';
+                    pencilPoolEl.appendChild(hint);
+                } else {
+                    poolPencils.forEach(p => {
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = buildPencilHTML(p, 'pool').trim();
+                        const el = tempDiv.firstChild;
+                        pencilPoolEl.appendChild(el);
+                        bindPencilEvents(el);
+                    });
+                }
+            }
+
+            function renderHolders() {
+                holdersRowEl.innerHTML = '';
+                holderContainerEls = [];
+                for (let i = 0; i < numHolders; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'holder-wrapper';
+
+                    const label = document.createElement('div');
+                    label.className = 'holder-label';
+                    label.innerHTML = `笔筒 ${i + 1} <span class="count-badge" id="countBadge${i}">${getPencilsInHolder(i).length}</span>`;
+                    wrapper.appendChild(label);
+
+                    const container = document.createElement('div');
+                    container.className = 'holder-container';
+                    container.dataset.holderIndex = i;
+                    container.setAttribute('aria-label', `笔筒${i + 1}`);
+
+                    const holderPencils = getPencilsInHolder(i);
+                    if (holderPencils.length === 0) {
+                        const hint = document.createElement('span');
+                        hint.className = 'holder-empty-hint';
+                        hint.textContent = '拖放铅笔到这里';
+                        container.appendChild(hint);
+                    } else {
+                        holderPencils.forEach(p => {
+                            const tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = buildPencilHTML(p, 'holder').trim();
+                            const el = tempDiv.firstChild;
+                            container.appendChild(el);
+                            bindPencilEvents(el);
+                        });
+                    }
+
+                    wrapper.appendChild(container);
+                    holdersRowEl.appendChild(wrapper);
+                    holderContainerEls.push(container);
+                }
+                updateCountBadges();
+            }
+
+            function bindPencilEvents(el) {
+                el.addEventListener('pointerdown', onPencilPointerDown);
+            }
+
+            function updateCountBadges() {
+                for (let i = 0; i < numHolders; i++) {
+                    const badge = document.getElementById(`countBadge${i}`);
+                    if (badge) {
+                        const count = getPencilsInHolder(i).length;
+                        badge.textContent = count;
+                        const minVal = getPrincipleMin();
+                        if (count >= minVal && allPencilsInHolders()) {
+                            badge.classList.add('warning');
+                        } else {
+                            badge.classList.remove('warning');
+                        }
+                    }
+                }
+            }
+
+            function updateHolderWarnings() {
+                const minVal = getPrincipleMin();
+                holderContainerEls.forEach((container, i) => {
+                    const count = getPencilsInHolder(i).length;
+                    if (count >= minVal && allPencilsInHolders()) {
+                        container.classList.add('has-warning');
+                    } else {
+                        container.classList.remove('has-warning');
+                    }
+                });
+            }
+
+            function updateDropHighlights() {
+                holderContainerEls.forEach(c => c.classList.remove('drop-highlight'));
+                pencilPoolEl.classList.remove('highlight-drop');
+            }
+
+            function updateHeaderAndPrinciple() {
+                headerSubtitle.innerHTML = `把 <strong>${numPencils} 支铅笔</strong> 放入 <strong>${numHolders} 个笔筒</strong> 中，你能发现什么规律？`;
+                const minVal = getPrincipleMin();
+                principleHint.innerHTML = `至少有一个笔筒有 <strong>≥${minVal}</strong> 支铅笔`;
+            }
+
+            function updatePossibleCount() {
+                const total = getTotalPossibleCombinations();
+                if (total > 1000000) {
+                    countPossibleEl.textContent = '很多';
+                } else if (total > 10000) {
+                    countPossibleEl.textContent = total.toLocaleString();
+                } else {
+                    countPossibleEl.textContent = total;
+                }
+                if (numHolders === 1) {
+                    statChipTotal.style.display = 'none';
+                } else {
+                    statChipTotal.style.display = '';
+                }
+            }
+
+            function updateUniqueCountDisplay() {
+                const unique = getUniqueEquivalenceCount();
+                countUniqueEl.textContent = unique;
+                if (numHolders > 1 && records.length > 0) {
+                    statChipUnique.style.display = '';
+                } else {
+                    statChipUnique.style.display = 'none';
+                }
+            }
+
+            // ============ 拖拽系统 ============
+            function onPencilPointerDown(e) {
+                if (dragState) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const pencilEl = e.currentTarget;
+                const pencilId = parseInt(pencilEl.dataset.pencilId);
+                const pencil = pencils.find(p => p.id === pencilId);
+                if (!pencil) return;
+
+                const rect = pencilEl.getBoundingClientRect();
+                const offsetX = e.clientX - rect.left;
+                const offsetY = e.clientY - rect.top;
+
+                ghostPencilEl.className = 'ghost-pencil ' + pencil.colorClass;
+                ghostPencilEl.innerHTML = `
+                    <span class="pencil-eraser"></span>
+                    <span class="pencil-ferrule"></span>
+                    <span class="pencil-body"></span>
+                    <span class="pencil-tip"></span>`;
+                ghostPencilEl.style.display = 'flex';
+                ghostPencilEl.style.width = rect.width + 'px';
+                ghostPencilEl.style.height = rect.height + 'px';
+                ghostPencilEl.style.left = e.clientX + 'px';
+                ghostPencilEl.style.top = e.clientY + 'px';
+
+                dragState = {
+                    pencilId: pencilId,
+                    originHolder: pencil.holder,
+                    ghostEl: ghostPencilEl,
+                    offsetX: offsetX,
+                    offsetY: offsetY,
+                    pencilEl: pencilEl,
+                    width: rect.width,
+                    height: rect.height,
+                };
+
+                pencilEl.style.opacity = '0.35';
+                pencilEl.classList.add('dragging');
+                document.body.style.cursor = 'grabbing';
+
+                document.addEventListener('pointermove', onPointerMove, { passive: false });
+                document.addEventListener('pointerup', onPointerUp);
+                document.addEventListener('pointercancel', onPointerUp);
+            }
+
+            function onPointerMove(e) {
+                if (!dragState) return;
+                e.preventDefault();
+                const ghost = dragState.ghostEl;
+                ghost.style.left = e.clientX + 'px';
+                ghost.style.top = e.clientY + 'px';
+
+                updateDropHighlights();
+                const targetHolder = findHolderUnderPoint(e.clientX, e.clientY);
+                if (targetHolder !== null && targetHolder !== undefined) {
+                    holderContainerEls[targetHolder].classList.add('drop-highlight');
+                } else if (isPointInPool(e.clientX, e.clientY)) {
+                    pencilPoolEl.classList.add('highlight-drop');
+                }
+            }
+
+            function onPointerUp(e) {
+                if (!dragState) return;
+                document.removeEventListener('pointermove', onPointerMove);
+                document.removeEventListener('pointerup', onPointerUp);
+                document.removeEventListener('pointercancel', onPointerUp);
+                document.body.style.cursor = '';
+
+                const ghost = dragState.ghostEl;
+                ghost.style.display = 'none';
+                ghost.innerHTML = '<span class="pencil-eraser"></span><span class="pencil-ferrule"></span><span class="pencil-body"></span><span class="pencil-tip"></span>';
+
+                if (dragState.pencilEl) {
+                    dragState.pencilEl.style.opacity = '1';
+                    dragState.pencilEl.classList.remove('dragging');
+                }
+
+                const pencil = pencils.find(p => p.id === dragState.pencilId);
+                if (!pencil) {
+                    dragState = null;
+                    updateDropHighlights();
+                    renderAll();
+                    return;
+                }
+
+                const clientX = e.clientX;
+                const clientY = e.clientY;
+                const targetHolder = findHolderUnderPoint(clientX, clientY);
+                const isOverPool = isPointInPool(clientX, clientY);
+
+                if (targetHolder !== null && targetHolder !== undefined && targetHolder < numHolders) {
+                    pencil.holder = targetHolder;
+                    showToast(`✅ ${pencil.colorName} → 笔筒 ${targetHolder + 1}`);
+                } else if (isOverPool) {
+                    pencil.holder = 'pool';
+                    showToast(`↩ ${pencil.colorName} → 存放区`);
+                }
+
+                dragState = null;
+                updateDropHighlights();
+                renderAll();
+
+                if (allPencilsInHolders()) {
+                    autoRecord();
+                }
+            }
+
+            function findHolderUnderPoint(cx, cy) {
+                for (let i = 0; i < holderContainerEls.length; i++) {
+                    const rect = holderContainerEls[i].getBoundingClientRect();
+                    if (cx >= rect.left && cx <= rect.right && cy >= rect.top && cy <= rect.bottom) {
+                        return i;
+                    }
+                }
+                return null;
+            }
+
+            function isPointInPool(cx, cy) {
+                const rect = pencilPoolEl.getBoundingClientRect();
+                return cx >= rect.left && cx <= rect.right && cy >= rect.top && cy <= rect.bottom;
+            }
+
+            // ============ 记录系统 ============
+            function autoRecord() {
+                if (!allPencilsInHolders()) return;
+                const counts = getHolderCounts();
+                const key = counts.join(',');
+                if (!recordSet.has(key)) {
+                    recordSet.add(key);
+                    records.push({ holderCounts: [...counts], timestamp: new Date() });
+                    renderRecords();
+                    updateCountBadges();
+                    updateHolderWarnings();
+                    setTimeout(() => {
+                        const card = recordListEl.querySelector('.record-card.new-record');
+                        if (card) card.classList.remove('new-record');
+                    }, 750);
+                    showToast('🎉 新发现！已自动记录此分配情况');
+                } else {
+                    updateCountBadges();
+                    updateHolderWarnings();
+                    showToast('💡 这种分配情况已记录过，再试试吧');
+                }
+                countRecordEl.textContent = records.length;
+                updateUniqueCountDisplay();
+                checkAllFound();
+            }
+
+            function manualRecord() {
+                const counts = getHolderCounts();
+                const totalInHolders = counts.reduce((a, b) => a + b, 0);
+                if (totalInHolders === 0) {
+                    showToast('⚠️ 请先将铅笔放入笔筒再记录');
+                    return;
+                }
+                const key = counts.join(',');
+                if (!recordSet.has(key)) {
+                    recordSet.add(key);
+                    records.push({ holderCounts: [...counts], timestamp: new Date() });
+                    renderRecords();
+                    updateCountBadges();
+                    updateHolderWarnings();
+                    setTimeout(() => {
+                        const card = recordListEl.querySelector('.record-card.new-record');
+                        if (card) card.classList.remove('new-record');
+                    }, 750);
+                    if (allPencilsInHolders()) {
+                        showToast('📝 已记录当前分配情况');
+                    } else {
+                        showToast('📝 已记录（注意：还有铅笔未放入笔筒）');
+                    }
+                } else {
+                    showToast('💡 这种分配情况已记录过');
+                }
+                countRecordEl.textContent = records.length;
+                updateUniqueCountDisplay();
+                checkAllFound();
+            }
+
+            function renderRecords() {
+                if (records.length === 0) {
+                    recordListEl.innerHTML = '<p class="no-record">👆 拖动铅笔放入笔筒，<br>全部放入后自动记录</p>';
+                    countRecordEl.textContent = '0';
+                    updateUniqueCountDisplay();
+                    return;
+                }
+                countRecordEl.textContent = records.length;
+                updateUniqueCountDisplay();
+
+                // 计算等价类及颜色分配
+                const equivalenceMap = new Map(); // key: sortedKey, value: { firstIndex, color }
+                let colorIdx = 0;
+                records.forEach((rec, idx) => {
+                    const sortedKey = [...rec.holderCounts].sort((a, b) => a - b).join(',');
+                    if (!equivalenceMap.has(sortedKey)) {
+                        equivalenceMap.set(sortedKey, {
+                            firstIndex: idx,
+                            color: EQUIVALENCE_COLORS[colorIdx % EQUIVALENCE_COLORS.length]
+                        });
+                        colorIdx++;
+                    }
+                });
+
+                const minVal = getPrincipleMin();
+                let html = '';
+                records.forEach((rec, idx) => {
+                    const counts = rec.holderCounts;
+                    const hasWarn = counts.some(c => c >= minVal);
+                    const sortedKey = [...counts].sort((a, b) => a - b).join(',');
+                    const eqInfo = equivalenceMap.get(sortedKey);
+                    const eqColor = eqInfo ? eqInfo.color : '#ccc';
+                    html += `
+                    <div class="record-card${idx === records.length - 1 ? ' new-record' : ''}" style="border-left: 5px solid ${eqColor};">
+                        <span class="record-index">#${idx + 1}</span>
+                        <div class="record-detail">
+                            <div class="holders-info">
+                                ${counts.map((c, i) => `
+                                    <span class="holder-info-item${c >= minVal ? ' warn' : ''}">
+                                        筒${i + 1}：<strong>${c}</strong>支
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <span class="record-badge ${hasWarn ? 'badge-warn' : 'badge-ok'}">${hasWarn ? '⚠ ≥' + minVal + '支' : '✓'}</span>
+                    </div>`;
+                });
+                recordListEl.innerHTML = html;
+                recordListEl.scrollTop = recordListEl.scrollHeight;
+                checkAllFound();
+            }
+
+            function checkAllFound() {
+                const total = getTotalPossibleCombinations();
+                const existingHint = recordListEl.querySelector('.all-found-hint');
+                if (records.length >= total && total <= 100000 && numHolders > 1) {
+                    if (!existingHint) {
+                        const hint = document.createElement('div');
+                        hint.className = 'all-found-hint';
+                        hint.textContent = `🎊 太棒了！所有 ${total} 种可能分配都已找到！\n每种情况都至少有一个笔筒有 ≥${getPrincipleMin()} 支铅笔。`;
+                        recordListEl.appendChild(hint);
+                        recordListEl.scrollTop = recordListEl.scrollHeight;
+                    }
+                } else {
+                    if (existingHint) existingHint.remove();
+                }
+            }
+
+            function deduplicateRecords() {
+                if (records.length === 0) {
+                    showToast('没有记录可以去除重复');
+                    return;
+                }
+                const seenSortedKeys = new Set();
+                const newRecords = [];
+                records.forEach(rec => {
+                    const sortedKey = [...rec.holderCounts].sort((a, b) => a - b).join(',');
+                    if (!seenSortedKeys.has(sortedKey)) {
+                        seenSortedKeys.add(sortedKey);
+                        newRecords.push(rec);
+                    }
+                });
+                const removedCount = records.length - newRecords.length;
+                records = newRecords;
+                // 重建recordSet
+                recordSet = new Set(records.map(r => r.holderCounts.join(',')));
+                renderRecords();
+                countRecordEl.textContent = records.length;
+                updateUniqueCountDisplay();
+                updateHolderWarnings();
+                updateCountBadges();
+                if (removedCount > 0) {
+                    showToast(`🧩 已去除 ${removedCount} 个重复（不计顺序）`);
+                } else {
+                    showToast('✨ 没有重复的等价类，无需去除');
+                }
+            }
+
+            function clearRecords() {
+                records = [];
+                recordSet.clear();
+                renderRecords();
+                countRecordEl.textContent = '0';
+                updateUniqueCountDisplay();
+                updateHolderWarnings();
+                updateCountBadges();
+                showToast('🗑 记录已清空');
+            }
+
+            function resetAll() {
+                pencils.forEach(p => { p.holder = 'pool'; });
+                dragState = null;
+                ghostPencilEl.style.display = 'none';
+                updateDropHighlights();
+                renderAll();
+                updateHolderWarnings();
+                showToast('🔄 已重置，所有铅笔回到存放区');
+            }
+
+            function applySettings() {
+                const newPencilCount = parseInt(pencilCountSlider.value);
+                const newHolderCount = parseInt(holderCountSlider.value);
+                if (newPencilCount === numPencils && newHolderCount === numHolders) {
+                    showToast('设置未变化');
+                    return;
+                }
+                numPencils = newPencilCount;
+                numHolders = newHolderCount;
+                pencilCountVal.textContent = numPencils;
+                holderCountVal.textContent = numHolders;
+                records = [];
+                recordSet.clear();
+                initPencils();
+                dragState = null;
+                ghostPencilEl.style.display = 'none';
+                updateDropHighlights();
+                renderAll();
+                renderRecords();
+                countRecordEl.textContent = '0';
+                updateUniqueCountDisplay();
+                updateHolderWarnings();
+                updateHeaderAndPrinciple();
+                updatePossibleCount();
+                showToast(`⚙ 已更新：${numPencils}支铅笔，${numHolders}个笔筒 | 至少≥${getPrincipleMin()}支`);
+            }
+
+            // ============ Toast ============
+            let toastTimer = null;
+
+            function showToast(msg) {
+                if (toastTimer) clearTimeout(toastTimer);
+                const old = toastContainer.querySelectorAll('.toast');
+                old.forEach(t => t.remove());
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = msg;
+                toastContainer.appendChild(toast);
+                toastTimer = setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 2050);
+            }
+
+            // ============ 事件绑定 ============
+            btnApply.addEventListener('click', applySettings);
+            btnRecord.addEventListener('click', manualRecord);
+            btnReset.addEventListener('click', resetAll);
+            btnClearRecords.addEventListener('click', clearRecords);
+            btnDedup.addEventListener('click', deduplicateRecords);
+
+            pencilCountSlider.addEventListener('input', () => {
+                pencilCountVal.textContent = pencilCountSlider.value;
+            });
+            holderCountSlider.addEventListener('input', () => {
+                holderCountVal.textContent = holderCountSlider.value;
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'r' && e.ctrlKey) {
+                    e.preventDefault();
+                    resetAll();
+                }
+                if (e.key === 's' && e.ctrlKey) {
+                    e.preventDefault();
+                    manualRecord();
+                }
+            });
+
+            document.addEventListener('touchmove', function(e) {
+                if (dragState) e.preventDefault();
+            }, { passive: false });
+
+            let resizeDebounce;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeDebounce);
+                resizeDebounce = setTimeout(() => {
+                    if (!dragState) renderAll();
+                }, 200);
+            });
+
+            // ============ 初始化 ============
+            function init() {
+                numPencils = parseInt(pencilCountSlider.value);
+                numHolders = parseInt(holderCountSlider.value);
+                pencilCountVal.textContent = numPencils;
+                holderCountVal.textContent = numHolders;
+                initPencils();
+                renderAll();
+                renderRecords();
+                countRecordEl.textContent = '0';
+                updateUniqueCountDisplay();
+                updateHeaderAndPrinciple();
+                updatePossibleCount();
+            }
+
+            init();
+            console.log('🕊️ 鸽巢问题教学工具 v3 已就绪！');
+            console.log('   - 逼真铅笔设计，含橡皮擦、金属箍、笔杆、笔尖');
+            console.log('   - 可调参数：铅笔2-12支，笔筒1-8个');
+            console.log('   - 拖动铅笔到任意笔筒，全部放入后自动记录');
+            console.log('   - 等价类颜色标记 & 一键去重（不计笔筒顺序）');
+        })();
+    </script>
+</body>
+</html>
